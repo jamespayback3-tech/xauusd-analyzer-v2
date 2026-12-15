@@ -1,1 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD Analyzer V3 - FREE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.hide{display:none!important}
+.loader{border:4px solid #eee;border-top:4px solid #22C55E;border-radius:50%;width:42px;height:42px;animation:spin 1s linear infinite;margin:auto}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+</style>
+</head>
+<body class="bg-[#0B1220] text-white pb-24">
+<div class="bg-gradient-to-r from-green-400 to-emerald-500 text-black p-4 sticky top-0 z-50">
+<div class="font-black text-[22px]">🥇 XAUUSD V3 — FREE VERSION</div>
+<div class="text-[11px] font-bold">H1 + M15 AI • 100% FREE • No Card • No Payment</div>
+</div>
 
+<div class="p-4 max-w-md mx-auto space-y-4">
+<div class="bg-white text-black rounded-[24px] p-4">
+<h2 class="font-black">🔑 Step 1: FREE OpenRouter Key</h2>
+<p class="text-xs text-gray-500">Go to openrouter.ai → Sign Up Free → Keys → Create. No credit needed. Starts with sk-or-...</p>
+<input id="apiKey" type="password" placeholder="sk-or-..." class="w-full p-3 border rounded-xl mt-2">
+<button onclick="saveKey()" class="w-full bg-black text-white p-2.5 rounded-xl font-bold mt-2">Save Key</button>
+<p id="keyStatus" class="text-xs mt-1 font-bold text-green-600"></p>
+<div class="bg-green-50 p-2 rounded-xl mt-2 text-xs"><b>✅ FREE Model:</b> Llama 3.2 Vision Free — $0 per analysis</div>
+</div>
+
+<div class="bg-white text-black rounded-[24px] p-4">
+<h2 class="font-black">📸 Step 2: Upload Charts</h2>
+<p class="text-xs text-gray-500">Screenshot from TradingView. Keep price on right visible.</p>
+<label class="block mt-3 text-sm font-bold">H1 — 1 Hour</label>
+<input type="file" accept="image/*" onchange="readFile(this,'h1')" class="w-full p-2 border rounded-xl mt-1">
+<img id="h1Preview" class="w-full rounded-xl mt-2 hidden">
+<label class="block mt-3 text-sm font-bold">M15 — 15 Minutes</label>
+<input type="file" accept="image/*" onchange="readFile(this,'m15')" class="w-full p-2 border rounded-xl mt-1">
+<img id="m15Preview" class="w-full rounded-xl mt-2 hidden">
+<div class="grid grid-cols-2 gap-2 mt-3">
+<input id="price" type="number" placeholder="Current Price" class="p-3 border rounded-xl">
+<input id="risk" type="number" value="20" placeholder="Risk $" class="p-3 border rounded-xl">
+</div>
+<button onclick="analyzeAI()" class="w-full bg-green-500 text-white p-4 rounded-xl font-black mt-3">🤖 GET FREE CLEAN ENTRY →</button>
+<p class="text-[11px] text-center text-gray-400 mt-2">Free model is a bit slower (20-30 sec). Be patient.</p>
+</div>
+
+<div id="loading" class="hide bg-white text-black rounded-[24px] p-6 text-center">
+<div class="loader"></div>
+<p class="font-bold mt-3">FREE AI is reading H1 + M15...</p>
+<p class="text-xs text-gray-500">Free = slower, please wait 20-30 sec</p>
+</div>
+
+<div id="result" class="hide bg-white text-black rounded-[24px] p-4">
+<h2 class="font-black text-lg">📊 Clean Trade Plan</h2>
+<div id="bias" class="mt-2 p-3 rounded-xl font-black text-center text-lg"></div>
+<div id="plan" class="mt-3 space-y-2 text-sm"></div>
+<div id="checklist" class="bg-gray-50 p-3 rounded-xl mt-3 text-xs"></div>
+<div id="reason" class="bg-blue-50 p-3 rounded-xl mt-3 text-xs"></div>
+<div class="flex gap-2 mt-3">
+<button onclick="copyPlan()" class="flex-1 bg-black text-white p-3 rounded-xl font-bold">📋 Copy</button>
+<button onclick="location.reload()" class="flex-1 bg-gray-200 p-3 rounded-xl font-bold">🔄 New</button>
+</div>
+</div>
+<div class="text-center text-xs text-gray-500">V3 FREE • GitHub Pages + OpenRouter Free • Educational Only</div>
+</div>
+
+<script>
+let h1Img="", m15Img="", planText="";
+window.onload=function(){let k=localStorage.getItem('xau_free_key');if(k){document.getElementById('apiKey').value=k;document.getElementById('keyStatus').innerText="✅ Key saved"}};
+function saveKey(){let k=document.getElementById('apiKey').value.trim();if(k.length<10){alert("Paste valid key sk-or-...");return}localStorage.setItem('xau_free_key',k);document.getElementById('keyStatus').innerText="✅ Saved!";alert("Saved only on your phone");}
+function readFile(i,t){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=function(e){if(t==='h1'){h1Img=e.target.result;let img=document.getElementById('h1Preview');img.src=h1Img;img.classList.remove('hidden')}else{m15Img=e.target.result;let img=document.getElementById('m15Preview');img.src=m15Img;img.classList.remove('hidden')}};r.readAsDataURL(f)}
+async function analyzeAI(){
+let key=document.getElementById('apiKey').value.trim()||localStorage.getItem('xau_free_key');
+if(!key){alert("Paste your FREE OpenRouter key first from openrouter.ai");return}
+if(!h1Img||!m15Img){alert("Upload BOTH H1 and M15");return}
+document.getElementById('loading').classList.remove('hide');
+document.getElementById('result').classList.add('hide');
+let price=document.getElementById('price').value||"read from chart";
+let risk=document.getElementById('risk').value||20;
+let prompt="You are an elite XAUUSD trader. ONLY give CLEAN entries. Never chase. Image 1=H1, Image 2=M15. Current price approx "+price+". RULES: 1. Find H1 trend. 2. Find H1 support/resistance. 3. M15 must show pullback + confirmation. No confirmation = WAIT. 4. Entry AT level, not mid-range. 5. SL 3-8 dollars beyond structure. 6. TP1=1:1, TP2=next level, TP3=liquidity. Min RR 1:2 for TP2. Return ONLY valid JSON: {\"bias\":\"BUY or SELL or WAIT\",\"confidence\":0,\"entry\":0,\"stop_loss\":0,\"tp1\":0,\"tp2\":0,\"tp3\":0,\"risk_reward\":\"1:2.0\",\"wait_for\":\"...\",\"invalidation\":\"...\",\"checklist\":[\"...\",\"...\"],\"reason\":\"...\"}";
+try{
+let res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key,"HTTP-Referer":"https://jamespayback3-tech.github.io","X-Title":"XAUUSD FREE Analyzer"},body:JSON.stringify({model:"meta-llama/llama-3.2-11b-vision-instruct:free",messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:h1Img}},{type:"image_url",image_url:{url:m15Img}}]}],max_tokens:900,temperature:0.15})});
+let data=await res.json();
+if(data.error){document.getElementById('loading').classList.add('hide');alert("API Error: "+data.error.message);return}
+let txt=data.choices[0].message.content.replace(/```json/g,"").replace(/```/g,"").trim();
+let j=JSON.parse(txt);
+document.getElementById('loading').classList.add('hide');
+document.getElementById('result').classList.remove('hide');
+let isSell=j.bias.indexOf("SELL")!==-1, isBuy=j.bias.indexOf("BUY")!==-1;
+let b=document.getElementById('bias');
+b.innerText=(isSell?"🔴 SELL":isBuy?"🟢 BUY":"⏸️ WAIT")+" — FREE • "+j.confidence+"%";
+b.style.background=isSell?"#FEE2E2":isBuy?"#DCFCE7":"#FEF3C7";
+document.getElementById('plan').innerHTML='<div class="flex justify-between bg-yellow-50 p-2 rounded-lg font-bold"><span>⏳ Wait For</span><span class="text-right">'+j.wait_for+'</span></div>'+'<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>📍 Entry</span><b>$'+j.entry+'</b></div>'+'<div class="flex justify-between bg-red-50 p-2 rounded-lg"><span>🛑 SL</span><b class="text-red-600">$'+j.stop_loss+'</b></div>'+'<div class="flex justify-between bg-green-50 p-2 rounded-lg"><span>🎯 TP1</span><b>$'+j.tp1+'</b></div>'+'<div class="flex justify-between bg-green-50 p-2 rounded-lg"><span>🎯 TP2</span><b>$'+j.tp2+'</b></div>'+'<div class="flex justify-between bg-green-50 p-2 rounded-lg"><span>🎯 TP3</span><b>$'+j.tp3+'</b></div>'+'<div class="flex justify-between bg-yellow-50 p-2 rounded-lg"><span>📊 R:R</span><b>'+j.risk_reward+'</b></div>';
+let lh="<b>✅ Checklist:</b><br>";for(let i=0;i<j.checklist.length;i++){lh+="• "+j.checklist[i]+"<br>";}lh+="• <b>Invalidation:</b> "+j.invalidation;
+document.getElementById('checklist').innerHTML=lh;
+document.getElementById('reason').innerHTML="<b>🧠 Why Clean:</b><br>"+j.reason;
+planText=j.bias+" XAUUSD\nWait: "+j.wait_for+"\nEntry: "+j.entry+"\nSL: "+j.stop_loss+"\nTP1: "+j.tp1+"\nTP2: "+j.tp2+"\nTP3: "+j.tp3+"\nRR: "+j.risk_reward;
+window.scrollTo(0,document.getElementById('result').offsetTop);
+}catch(e){document.getElementById('loading').classList.add('hide');alert("Failed: "+e.message+" - Free model is busy, try again in 1 min");}
+}
+function copyPlan(){navigator.clipboard.writeText(planText);alert("Copied!")}
+</script>
+</body>
+  </html>
