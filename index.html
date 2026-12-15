@@ -1,1 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD Analyzer V2 - Clean Entries</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.hide{display:none!important}
+.loader{border:4px solid #eee;border-top:4px solid #EAB308;border-radius:50%;width:42px;height:42px;animation:spin 1s linear infinite;margin:auto}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+</style>
+</head>
+<body class="bg-[#0B1220] text-white pb-24">
 
+<div class="bg-gradient-to-r from-yellow-400 to-amber-500 text-black p-4 sticky top-0 z-50 shadow">
+<div class="font-black text-[22px] leading-none">🥇 XAUUSD V2 — Clean Entries</div>
+<div class="text-[11px] font-bold mt-1">H1 + M15 AI • No Chasing • Pullback Only • 1:2 Minimum</div>
+</div>
+
+<div class="p-4 max-w-md mx-auto space-y-4">
+
+<!-- KEY -->
+<div class="bg-white text-black rounded-[24px] p-4">
+<h2 class="font-black">🔑 AI Key</h2>
+<p class="text-xs text-gray-500">From platform.openai.com → API Keys. Saved only on your phone, never on GitHub.</p>
+<input id="apiKey" type="password" placeholder="sk-proj-..." class="w-full p-3 border rounded-xl mt-2">
+<button onclick="saveKey()" class="w-full bg-black text-white p-2.5 rounded-xl font-bold mt-2">Save Key On This Phone</button>
+<p id="keyStatus" class="text-xs mt-1 font-bold text-green-600"></p>
+</div>
+
+<!-- UPLOAD -->
+<div class="bg-white text-black rounded-[24px] p-4">
+<h2 class="font-black">📸 Upload Charts</h2>
+<p class="text-xs text-gray-500">Screenshot from TradingView. Keep price scale visible on right. Include 40+ candles.</p>
+
+<label class="block mt-3 text-sm font-bold">H1 — 1 Hour (Trend + Key Levels)</label>
+<input type="file" accept="image/*" onchange="readFile(this,'h1')" class="w-full p-2 border rounded-xl mt-1">
+<img id="h1Preview" class="w-full rounded-xl mt-2 hidden">
+
+<label class="block mt-3 text-sm font-bold">M15 — 15 Min (Entry Trigger)</label>
+<input type="file" accept="image/*" onchange="readFile(this,'m15')" class="w-full p-2 border rounded-xl mt-1">
+<img id="m15Preview" class="w-full rounded-xl mt-2 hidden">
+
+<div class="grid grid-cols-2 gap-2 mt-3">
+<input id="price" type="number" placeholder="Current Price" class="p-3 border rounded-xl">
+<input id="risk" type="number" value="20" placeholder="Risk $ " class="p-3 border rounded-xl">
+</div>
+<select id="session" class="w-full p-3 border rounded-xl mt-2">
+<option value="London">Session: London</option>
+<option value="New York">Session: New York</option>
+<option value="Asia">Session: Asia</option>
+</select>
+
+<button onclick="analyzeAI()" class="w-full bg-yellow-400 text-black p-4 rounded-xl font-black mt-3 shadow">🤖 GET CLEAN ENTRY →</button>
+<p class="text-[11px] text-center text-gray-400 mt-2">AI will say WAIT if there is no clean setup. That's a win.</p>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="hide bg-white text-black rounded-[24px] p-6 text-center">
+<div class="loader"></div>
+<p class="font-bold mt-3">AI is reading structure...</p>
+<p class="text-xs text-gray-500">H1 trend → M15 pullback → Liquidity → Entry</p>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="hide bg-white text-black rounded-[24px] p-4">
+<div class="flex justify-between items-center">
+<h2 class="font-black text-lg">📊 Clean Trade Plan</h2>
+<span id="conf" class="text-xs font-black bg-yellow-100 px-2 py-1 rounded-full"></span>
+</div>
+<div id="bias" class="mt-2 p-3 rounded-xl font-black text-center text-lg"></div>
+<div id="plan" class="mt-3 space-y-2 text-sm"></div>
+<div id="checklist" class="bg-gray-50 p-3 rounded-xl mt-3 text-xs space-y-1"></div>
+<div id="reason" class="bg-blue-50 p-3 rounded-xl mt-3 text-xs"></div>
+<div class="flex gap-2 mt-3">
+<button onclick="copyPlan()" class="flex-1 bg-black text-white p-3 rounded-xl font-bold">📋 Copy Plan</button>
+<button onclick="location.reload()" class="flex-1 bg-gray-200 p-3 rounded-xl font-bold">🔄 New</button>
+</div>
+</div>
+
+<div class="text-center text-xs text-gray-500">V2 Clean • GitHub Pages • Educational Only</div>
+</div>
+
+<script>
+let h1="", m15="", planText="";
+window.onload=()=>{let k=localStorage.getItem('xau_key_v2');if(k){document.getElementById('apiKey').value=k;document.getElementById('keyStatus').innerText="✅ Key saved on this phone"}};
+function saveKey(){let k=document.getElementById('apiKey').value.trim();if(k.length<10){alert("Paste valid key");return}localStorage.setItem('xau_key_v2',k);document.getElementById('keyStatus').innerText="✅ Saved!";alert("Saved only on this phone");}
+function readFile(i,t){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{if(t==='h1'){h1=e.target.result;document.getElementById('h1Preview').src=h1;document.getElementById('h1Preview').classList.remove('hidden')}else{m15=e.target.result;document.getElementById('m15Preview').src=m15;document.getElementById('m15Preview').classList.remove('hidden')}};r.readAsDataURL(f)}
+
+async function analyzeAI(){
+let key=document.getElementById('apiKey').value.trim()||localStorage.getItem('xau_key_v2');
+if(!key){alert("Paste OpenAI API Key first");return}
+if(!h1||!m15){alert("Upload BOTH H1 and M15");return}
+document.getElementById('loading').classList.remove('hide');
+document.getElementById('result').classList.add('hide');
+let price=document.getElementById('price').value||"read from chart";
+let risk=document.getElementById('risk').value||20;
+let session=document.getElementById('session').value;
+
+let prompt = `You are an elite XAUUSD scalper. You ONLY give CLEAN entries. Never chase price.
+
+Images: 1st = H1, 2nd = M15. Current price ~ ${price}. Session: ${session}.
+
+CLEAN ENTRY RULES - YOU MUST FOLLOW:
+1. Identify H1 trend: Higher Highs/Higher Lows = Bullish, Lower Highs/Lower Lows = Bearish, else Range.
+2. Find H1 Support and Resistance from clear swing highs/lows, round numbers, liquidity.
+3. M15 must show pullback INTO that level + confirmation (engulfing, pin bar, BOS/CHoCH, or rejection wick). No confirmation = WAIT.
+4. Entry must be AT the level, not in the middle of a move. If price is mid-range, you MUST say WAIT and give the level to wait for.
+5. SL must be 3-8$ beyond structure (above H1 high for SELL, below H1 low for BUY), not tight.
+6. TP1 = 1:1, TP2 = next support/resistance, TP3 = liquidity / next major level. Minimum R:R 1:2 for TP2.
+7. If no clean setup, bias = WAIT.
+
+Return ONLY valid JSON, no markdown:
+{"bias":"BUY" or "SELL" or "WAIT","confidence":0,"entry":0,"stop_loss":0,"tp1":0,"tp2":0,"tp3":0,"risk_reward":"1:2.0","wait_for":"e.g. Wait for pullback to 3684","invalidation":"e.g. H1 close above 3745 cancels sell","checklist":["H1 trend: ...","H1 level: ...","M15 confirmation needed: ..."],"reason":"2-3 sentences: trend + level + why clean + session note"}`;
+
+try{
+let res=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:"gpt-4o",messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:h1}},{type:"image_url",image_url:{url:m15}}]}],max_tokens:900,temperature:0.15})});
+let data=await res.json();
+if(data.error){alert("API Error: "+data.error.message);document.getElementById('loading').classList.add('hide');return}
+let txt=data.choices[0].message.content.replace(/```json|```/g,"").trim();
+let j=JSON.parse(txt);
+document.getElementById('loading').classList.add('hide');
+document.getElementById('result').classList.remove('hide');
+let isSell=j.bias.includes("SELL"), isBuy=j.bias.includes("BUY");
+document.getElementById('conf').innerText="Confidence "+j.confidence+"%";
+document.getElementById('bias').innerText=(isSell?"🔴 SELL":isBuy?"🟢 BUY":"⏸️ WAIT")+" — CLEAN ENTRY";
+document.getElementById('bias').style.background=isSell?"#FEE2E2":isBuy?"#DCFCE7":"#FEF3C7";
+document.getElementById('bias').style.color=isSell?"#991B1B":isBuy?"#166534":"#92400E";
+document.getElementById('plan').innerHTML=`
+<div class="flex justify-between bg-yellow-50 p-2 rounded-lg font-bold"><span>⏳ Wait For</span><span class="text-right">${j.wait_for}</span></div>
+<div class="flex justify-between bg-gray-50 p-2 rounded-lg"><span>📍 Entry</span><b>$${j.entry}</b></div>
+<div class="flex justify-between bg-red-50 p-2 rounded-lg"><span>🛑 Stop Loss</span><b class="text-red-600">$${j.stop_loss}</b></div>
+<div class="flex justify-between bg-green-50 p-2 rounded-lg"><span>🎯 TP1 (Secure)</span><b>$${j.tp1}</b></div>
+<div class="flex justify-between bg-green-50 p-2 rounded-lg"><span>🎯 TP2 (Main)</span><b>$${j.tp2}</b></div>
+<div class="flex justify-between bg-green-50 p-2 rounded-lg"><span>🎯 TP3 (Runner)</span><b>$${j.tp3}</b></div>
+<div class="flex justify-between bg-yellow-50 p-2 rounded-lg"><span>📊 R:R</span><b>${j.risk_reward}</b></div>
+<div class="flex justify-between bg-blue-50 p-2 rounded-lg"><span>💰 Risk $${risk}</span><b>Reward ~ $${risk} x ${j.risk_reward}</b></div>`;
+document.getElementById('checklist').innerHTML=`<b>✅ Clean Entry Checklist:</b><br>`+j.checklist.map(c=>`• ${c}`).join('<br>')+`<br>• <b>Invalidation:</b> ${j.invalidation}`;
+document.getElementById('reason').innerHTML=`<b>🧠 Why This Is Clean:</b><br>${j.reason}`;
+planText=`${j.bias} XAUUSD - CLEAN ENTRY\nWait For: ${j.wait_for}\nEntry: ${j.entry}\nSL: ${j.stop_loss}\nTP1: ${j.tp1}\nTP2: ${j.tp2}\nTP3: ${j.tp3}\nR:R: ${j.risk_reward}\nInvalidation: ${j.invalidation}\nReason: ${j.reason}`;
+window.scrollTo(0,document.getElementById('result').offsetTop);
+}catch(e){document.getElementById('loading').classList.add('hide');alert("Failed: "+e.message)}
+}
+function copyPlan(){navigator.clipboard.writeText(planText);alert("Copied!")}
+</script>
+</body></html>
